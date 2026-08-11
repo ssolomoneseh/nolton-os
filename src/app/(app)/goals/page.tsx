@@ -3,7 +3,6 @@ import { getCurrentProfile } from "@/lib/data/profile";
 import { ErrorState, EmptyState } from "@/components/ui";
 import { GoalFormModal } from "@/components/goals/GoalFormModal";
 import { GoalCard } from "@/components/goals/GoalCard";
-import { PlusIcon } from "@/components/icons";
 import type { Goal, Profile } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -39,17 +38,7 @@ export default async function GoalsPage() {
             Firm-wide targets, grouped by quarter. Owners and admins can update progress.
           </p>
         </div>
-        {isAdmin && (
-          <GoalFormModal
-            team={teamList}
-            trigger={(open) => (
-              <button onClick={open} className="btn-gold">
-                <PlusIcon className="w-4 h-4" />
-                New goal
-              </button>
-            )}
-          />
-        )}
+        {isAdmin && <GoalFormModal team={teamList} />}
       </div>
 
       {allGoals.length === 0 ? (

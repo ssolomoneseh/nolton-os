@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { inviteTeamMember } from "@/lib/actions/team";
 import type { Role } from "@/lib/types";
-import { XIcon } from "@/components/icons";
+import { XIcon, PlusIcon } from "@/components/icons";
 
-export function InviteModal({ trigger }: { trigger: (open: () => void) => ReactNode }) {
+// Renders its own trigger button (rather than accepting one via a render-prop)
+// so it can be used directly from a Server Component page — see ProjectFormModal.
+export function InviteModal() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,7 +50,10 @@ export function InviteModal({ trigger }: { trigger: (open: () => void) => ReactN
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      <button onClick={() => setOpen(true)} className="btn-gold">
+        <PlusIcon className="w-4 h-4" />
+        Invite
+      </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-evergreen-dark/40 backdrop-blur-sm px-4">
           <div className="card w-full max-w-md p-6">

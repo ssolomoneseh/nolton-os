@@ -4,7 +4,7 @@ import { getCurrentProfile } from "@/lib/data/profile";
 import { ErrorState, EmptyState } from "@/components/ui";
 import { NoteFormModal } from "@/components/notes/NoteFormModal";
 import { NoteCard } from "@/components/notes/NoteCard";
-import { PlusIcon, SearchIcon } from "@/components/icons";
+import { SearchIcon } from "@/components/icons";
 import type { Note, NoteCategory, Profile } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -49,15 +49,7 @@ export default async function NotesPage({
             Shared knowledge — processes, meeting notes, templates, and client intel.
           </p>
         </div>
-        <NoteFormModal
-          isAdmin={isAdmin}
-          trigger={(open) => (
-            <button onClick={open} className="btn-gold">
-              <PlusIcon className="w-4 h-4" />
-              New note
-            </button>
-          )}
-        />
+        <NoteFormModal isAdmin={isAdmin} />
       </div>
 
       <form className="flex gap-3 flex-wrap items-center" action="/notes" method="GET">

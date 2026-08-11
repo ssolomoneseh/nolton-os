@@ -4,19 +4,23 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { createNote, updateNote } from "@/lib/actions/notes";
 import type { Note, NoteCategory } from "@/lib/types";
-import { XIcon } from "@/components/icons";
+import { XIcon, PlusIcon } from "@/components/icons";
 
 function categoriesFor(isAdmin: boolean): NoteCategory[] {
   const base: NoteCategory[] = ["SOP", "Note", "Meeting notes", "Template"];
   return isAdmin ? [...base, "Client intel"] : base;
 }
 
+// `trigger` is optional: NoteCard (already a Client Component) passes a
+// custom "Edit" trigger, but a Server Component page can't pass a function
+// prop at all — so when trigger is omitted, this renders a default "New
+// note" button internally instead. See ProjectFormModal for the full story.
 export function NoteFormModal({
   trigger,
   isAdmin,
   note,
 }: {
-  trigger: (open: () => void) => ReactNode;
+  trigger?: (open: () => void) => ReactNode;
   isAdmin: boolean;
   note?: Note;
 }) {
@@ -58,7 +62,14 @@ export function NoteFormModal({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <button onClick={() => setOpen(true)} className="btn-gold">
+          <PlusIcon className="w-4 h-4" />
+          New note
+        </button>
+      )}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-evergreen-dark/40 backdrop-blur-sm px-4 py-8 overflow-y-auto">
           <div className="card w-full max-w-xl p-6 my-auto">

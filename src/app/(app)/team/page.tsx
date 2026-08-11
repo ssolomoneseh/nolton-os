@@ -3,7 +3,6 @@ import { getCurrentProfile } from "@/lib/data/profile";
 import { ErrorState, EmptyState, Badge } from "@/components/ui";
 import { InviteModal } from "@/components/team/InviteModal";
 import { AdminMemberControls } from "@/components/team/AdminMemberControls";
-import { PlusIcon } from "@/components/icons";
 import type { Profile, Project, Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -32,16 +31,7 @@ export default async function TeamPage() {
           <h1 className="text-2xl font-heading font-semibold text-evergreen-dark">Team</h1>
           <p className="text-sm text-evergreen-dark/60 mt-1">Everyone at Nolton Africa.</p>
         </div>
-        {isAdmin && (
-          <InviteModal
-            trigger={(open) => (
-              <button onClick={open} className="btn-gold">
-                <PlusIcon className="w-4 h-4" />
-                Invite
-              </button>
-            )}
-          />
-        )}
+        {isAdmin && <InviteModal />}
       </div>
 
       {allMembers.length === 0 ? (

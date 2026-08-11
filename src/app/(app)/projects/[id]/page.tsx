@@ -80,11 +80,8 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
                 project={project as Project}
                 financials={financials}
                 currentMemberIds={memberIds}
-                trigger={(open) => (
-                  <button onClick={open} className="btn-secondary">
-                    Edit project
-                  </button>
-                )}
+                triggerLabel="Edit project"
+                triggerVariant="secondary"
               />
               <DeleteProjectButton projectId={(project as Project).id} />
             </div>

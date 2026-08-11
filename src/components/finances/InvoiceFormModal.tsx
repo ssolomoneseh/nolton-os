@@ -1,20 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { createInvoice } from "@/lib/actions/finances";
 import { CURRENCIES } from "@/lib/currency";
 import { todayISO } from "@/lib/dates";
 import type { Currency, InvoiceStatus, Project } from "@/lib/types";
-import { XIcon } from "@/components/icons";
+import { XIcon, PlusIcon } from "@/components/icons";
 
 const STATUSES: InvoiceStatus[] = ["Draft", "Sent", "Paid", "Overdue"];
 
+// Renders its own trigger button so it can be used directly from a Server
+// Component page — see ProjectFormModal for why.
 export function InvoiceFormModal({
-  trigger,
   projects,
 }: {
-  trigger: (open: () => void) => ReactNode;
   projects: Pick<Project, "id" | "name" | "client">[];
 }) {
   const router = useRouter();
@@ -75,7 +75,10 @@ export function InvoiceFormModal({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      <button onClick={() => setOpen(true)} className="btn-gold">
+        <PlusIcon className="w-4 h-4" />
+        New invoice
+      </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-evergreen-dark/40 backdrop-blur-sm px-4 py-8 overflow-y-auto">
           <div className="card w-full max-w-lg p-6 my-auto">

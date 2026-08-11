@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { EmptyState, ErrorState, ProgressBar, Badge, projectStatusColor } from "@/components/ui";
 import { ProjectFormModal } from "@/components/projects/ProjectFormModal";
-import { PlusIcon } from "@/components/icons";
 import type { Profile, Project, Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -38,15 +37,7 @@ export default async function ProjectsPage() {
             My tasks
           </Link>
           {isAdmin && (
-            <ProjectFormModal
-              team={(team ?? []) as Profile[]}
-              trigger={(open) => (
-                <button onClick={open} className="btn-gold">
-                  <PlusIcon className="w-4 h-4" />
-                  New project
-                </button>
-              )}
-            />
+            <ProjectFormModal team={(team ?? []) as Profile[]} triggerLabel="New project" />
           )}
         </div>
       </div>

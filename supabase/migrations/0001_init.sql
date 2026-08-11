@@ -1,5 +1,34 @@
 -- Nolton Project OS — initial schema, roles, and Row Level Security policies
--- Run this once in the Supabase SQL editor (or via `supabase db push`) against a fresh project.
+-- Run this in the Supabase SQL editor against your project. Safe to re-run:
+-- it starts by dropping anything from a previous partial run, then rebuilds
+-- everything fresh, so it will not fail with "relation already exists".
+
+-- =========================================================================
+-- RESET (safe no-op on a brand-new project; clears a partial previous run)
+-- =========================================================================
+drop table if exists public.meeting_attendees cascade;
+drop table if exists public.meetings cascade;
+drop table if exists public.workplan_imports cascade;
+drop table if exists public.notes cascade;
+drop table if exists public.goals cascade;
+drop table if exists public.expenses cascade;
+drop table if exists public.invoices cascade;
+drop table if exists public.invoice_counters cascade;
+drop table if exists public.tasks cascade;
+drop table if exists public.project_financials cascade;
+drop table if exists public.project_members cascade;
+drop table if exists public.projects cascade;
+drop table if exists public.profiles cascade;
+
+drop function if exists public.handle_new_user() cascade;
+drop function if exists public.is_admin() cascade;
+drop function if exists public.is_active_user() cascade;
+drop function if exists public.can_see_project(uuid) cascade;
+drop function if exists public.next_invoice_number() cascade;
+drop function if exists public.prevent_self_role_escalation() cascade;
+
+drop policy if exists "workplans_admin_lead_read" on storage.objects;
+drop policy if exists "workplans_admin_lead_write" on storage.objects;
 
 -- =========================================================================
 -- EXTENSIONS

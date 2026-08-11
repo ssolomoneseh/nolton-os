@@ -9,7 +9,6 @@ import { InvoiceFormModal } from "@/components/finances/InvoiceFormModal";
 import { ExpenseFormModal } from "@/components/finances/ExpenseFormModal";
 import { InvoiceStatusSelect } from "@/components/finances/InvoiceStatusSelect";
 import { DeleteInvoiceButton, DeleteExpenseButton } from "@/components/finances/DeleteButtons";
-import { PlusIcon } from "@/components/icons";
 import type { Expense, Invoice, InvoiceStatus, Project } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -73,15 +72,7 @@ export default async function FinancesPage() {
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-heading font-semibold text-evergreen-dark">Invoices</h2>
-          <InvoiceFormModal
-            projects={(projects ?? []) as Pick<Project, "id" | "name" | "client">[]}
-            trigger={(open) => (
-              <button onClick={open} className="btn-gold">
-                <PlusIcon className="w-4 h-4" />
-                New invoice
-              </button>
-            )}
-          />
+          <InvoiceFormModal projects={(projects ?? []) as Pick<Project, "id" | "name" | "client">[]} />
         </div>
         {allInvoices.length === 0 ? (
           <EmptyState title="No invoices yet" description="Create your first invoice to start tracking receivables." />
@@ -134,14 +125,7 @@ export default async function FinancesPage() {
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-heading font-semibold text-evergreen-dark">Expenses</h2>
-          <ExpenseFormModal
-            trigger={(open) => (
-              <button onClick={open} className="btn-gold">
-                <PlusIcon className="w-4 h-4" />
-                New expense
-              </button>
-            )}
-          />
+          <ExpenseFormModal />
         </div>
         {allExpenses.length === 0 ? (
           <EmptyState title="No expenses recorded yet" />
