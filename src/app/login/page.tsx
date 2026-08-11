@@ -36,13 +36,19 @@ function LoginForm() {
       return;
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("active")
-      .eq("id", signInData.user.id)
-      .single();
+    const [{ data: profile }, { data: participant }] = await Promise.all([
+      supabase.from("profiles").select("active").eq("id", signInData.user.id).maybeSingle(),
+      supabase.from("vuka_participants").select("active").eq("id", signInData.user.id).maybeSingle(),
+    ]);
 
-    if (!profile?.active) {
+    if (!profile && !participant) {
+      await supabase.auth.signOut();
+      setLoading(false);
+      setError("We couldn't find an account for this email. Contact your admin.");
+      return;
+    }
+
+    if ((profile && !profile.active) || (participant && !participant.active)) {
       await supabase.auth.signOut();
       setLoading(false);
       setError("This account has been deactivated. Contact your admin.");
@@ -50,7 +56,8 @@ function LoginForm() {
     }
 
     setLoading(false);
-    const next = params.get("next") || "/";
+    const fallback = profile ? "/" : "/vuka";
+    const next = params.get("next") || fallback;
     router.replace(next);
     router.refresh();
   }

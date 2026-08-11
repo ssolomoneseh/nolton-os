@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,6 +11,14 @@ export default function AcceptInvitePage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isVuka, setIsVuka] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.user_metadata?.account_type === "vuka_participant") setIsVuka(true);
+    });
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,15 +54,18 @@ export default function AcceptInvitePage() {
       return;
     }
 
+    const accountType = userData.user.user_metadata?.account_type;
+    const isVukaParticipant = accountType === "vuka_participant";
+
     if (fullName) {
       await supabase
-        .from("profiles")
+        .from(isVukaParticipant ? "vuka_participants" : "profiles")
         .update({ full_name: fullName })
         .eq("id", userData.user.id);
     }
 
     setLoading(false);
-    router.replace("/");
+    router.replace(isVukaParticipant ? "/vuka" : "/");
     router.refresh();
   }
 
@@ -63,7 +74,11 @@ export default function AcceptInvitePage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-heading font-semibold text-evergreen">
-            Welcome to Nolton<span className="text-gold">.</span>OS
+            {isVuka ? (
+              <>Welcome to Vuka<span className="text-gold">.</span></>
+            ) : (
+              <>Welcome to Nolton<span className="text-gold">.</span>OS</>
+            )}
           </h1>
           <p className="text-sm text-evergreen-dark/60 mt-1">
             Set your name and a password to finish setting up your account.

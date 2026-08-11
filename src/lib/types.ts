@@ -143,6 +143,98 @@ export interface Note {
   updated_at: string;
 }
 
+// =========================================================================
+// VUKA ACCELERATOR (LMS)
+// =========================================================================
+export type SubmissionType = "file" | "link" | "text";
+export type AttendanceMethod = "self_checkin" | "zoom_sync" | "manual";
+
+export interface VukaParticipant {
+  id: string;
+  email: string;
+  full_name: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface VukaSettings {
+  id: number;
+  program_name: string;
+  intro_video_url: string | null;
+  welcome_message: string | null;
+  updated_at: string;
+}
+
+export interface VukaModule {
+  id: string;
+  title: string;
+  description: string | null;
+  order_index: number;
+  resource_url: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface VukaAssignment {
+  id: string;
+  module_id: string | null;
+  title: string;
+  description: string | null;
+  due_at: string;
+  points: number;
+  submission_type: SubmissionType;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface VukaSubmission {
+  id: string;
+  assignment_id: string;
+  participant_id: string;
+  content_text: string | null;
+  content_link: string | null;
+  file_path: string | null;
+  is_late: boolean;
+  submitted_at: string;
+  grade: number | null;
+  feedback: string | null;
+  graded_by: string | null;
+  graded_at: string | null;
+}
+
+export interface VukaSession {
+  id: string;
+  title: string;
+  session_date: string;
+  start_time: string | null;
+  zoom_meeting_id: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface VukaAttendance {
+  id: string;
+  session_id: string;
+  participant_id: string;
+  method: AttendanceMethod;
+  joined_at: string;
+  duration_minutes: number | null;
+}
+
+export interface VukaAchievement {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  icon: string;
+}
+
+export interface VukaParticipantAchievement {
+  participant_id: string;
+  achievement_id: string;
+  earned_at: string;
+}
+
 export interface ExtractedActivity {
   workstream: string | null;
   activity_title: string;

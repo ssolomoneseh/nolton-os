@@ -13,6 +13,7 @@ import {
   FinancesIcon,
   GoalsIcon,
   NotesIcon,
+  TrophyIcon,
 } from "@/components/icons";
 
 interface NavItem {
@@ -30,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/finances", label: "Finances", icon: FinancesIcon, adminOnly: true },
   { href: "/goals", label: "Goals", icon: GoalsIcon },
   { href: "/notes", label: "Notes & SOPs", icon: NotesIcon },
+  { href: "/vuka/admin", label: "Vuka Accelerator", icon: TrophyIcon, adminOnly: true },
 ];
 
 function isActive(pathname: string, href: string) {

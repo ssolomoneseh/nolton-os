@@ -128,6 +128,38 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function VideoIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-2.7a.75.75 0 011.13.65v8.1a.75.75 0 01-1.13.65l-4.72-2.7M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-7.5A2.25 2.25 0 0013.5 6.75h-9A2.25 2.25 0 002.25 9v7.5a2.25 2.25 0 002.25 2.25z" />
+    </Icon>
+  );
+}
+
+export function TrophyIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.006 0a5.25 5.25 0 00-6.006 0m6.006 0a5.25 5.25 0 013.202-2.775c.575-.201.925-.774.85-1.383a25.6 25.6 0 00-.658-3.36c-.117-.44-.517-.732-.973-.732h-9.86c-.456 0-.856.292-.973.732a25.6 25.6 0 00-.658 3.36c-.075.61.275 1.182.85 1.383A5.25 5.25 0 019.494 15.375" />
+    </Icon>
+  );
+}
+
+export function BookIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+    </Icon>
+  );
+}
+
+export function UserCheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 016.442-6.363m3.44-3.994a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm4.5 3.75l1.5 1.5 3-3" />
+    </Icon>
+  );
+}
+
 export function SearchIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
