@@ -7,7 +7,6 @@ import { formatDate, todayISO } from "@/lib/dates";
 import { ErrorState, EmptyState } from "@/components/ui";
 import { MeetingFormModal } from "@/components/calendar/MeetingFormModal";
 import { DeleteMeetingButton } from "@/components/calendar/DeleteMeetingButton";
-import { PlusIcon } from "@/components/icons";
 import type { Meeting, Profile, Project } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -65,12 +64,6 @@ export default async function CalendarPage({
         <MeetingFormModal
           team={(team ?? []) as Profile[]}
           projects={(projects ?? []) as Pick<Project, "id" | "name">[]}
-          trigger={(open) => (
-            <button onClick={open} className="btn-gold">
-              <PlusIcon className="w-4 h-4" />
-              New meeting
-            </button>
-          )}
         />
       </div>
 

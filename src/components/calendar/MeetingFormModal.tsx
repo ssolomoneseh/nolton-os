@@ -1,18 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { createMeeting } from "@/lib/actions/meetings";
 import type { Profile, Project } from "@/lib/types";
 import { XIcon, PlusIcon, TrashIcon } from "@/components/icons";
 
+// Renders its own trigger button so it can be used directly from a Server
+// Component page — see ProjectFormModal for why.
 export function MeetingFormModal({
-  trigger,
   team,
   projects,
   defaultDate,
 }: {
-  trigger: (open: () => void) => ReactNode;
   team: Profile[];
   projects: Pick<Project, "id" | "name">[];
   defaultDate?: string;
@@ -74,7 +74,10 @@ export function MeetingFormModal({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      <button onClick={() => setOpen(true)} className="btn-gold">
+        <PlusIcon className="w-4 h-4" />
+        New meeting
+      </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-evergreen-dark/40 backdrop-blur-sm px-4 py-8 overflow-y-auto">
           <div className="card w-full max-w-lg p-6 my-auto">

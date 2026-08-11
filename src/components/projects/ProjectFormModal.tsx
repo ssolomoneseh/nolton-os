@@ -1,22 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { createProject, updateProject } from "@/lib/actions/projects";
 import { CURRENCIES } from "@/lib/currency";
 import type { Currency, Profile, Project, ProjectFinancials, ProjectStatus } from "@/lib/types";
-import { XIcon } from "@/components/icons";
+import { XIcon, PlusIcon } from "@/components/icons";
 
 const STATUSES: ProjectStatus[] = ["Proposal", "Active", "On Hold", "Completed"];
 
+// The trigger button is rendered internally (rather than passed in as a
+// render-prop from the caller) so this component can be used directly from
+// Server Component pages — a function prop passed from a Server Component
+// into a Client Component isn't serializable and crashes the render.
 export function ProjectFormModal({
-  trigger,
+  triggerLabel,
+  triggerVariant = "gold",
   team,
   project,
   financials,
   currentMemberIds,
 }: {
-  trigger: (open: () => void) => ReactNode;
+  triggerLabel: string;
+  triggerVariant?: "gold" | "secondary";
   team: Profile[];
   project?: Project;
   financials?: ProjectFinancials | null;
@@ -87,7 +93,10 @@ export function ProjectFormModal({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      <button onClick={() => setOpen(true)} className={triggerVariant === "secondary" ? "btn-secondary" : "btn-gold"}>
+        {triggerVariant === "gold" && <PlusIcon className="w-4 h-4" />}
+        {triggerLabel}
+      </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-evergreen-dark/40 backdrop-blur-sm px-4 py-8 overflow-y-auto">
           <div className="card w-full max-w-2xl p-6 my-auto">
