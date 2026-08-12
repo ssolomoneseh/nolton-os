@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -19,6 +19,39 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checkingInviteLink, setCheckingInviteLink] = useState(true);
+
+  // Safety net: some Supabase-generated auth emails (e.g. the dashboard's
+  // "Reset Password" action) redirect to the project's bare Site URL rather
+  // than our dedicated /auth/callback page, landing here instead with the
+  // session tokens in the URL hash. Catch that here so those links still
+  // work rather than silently dumping the user on a blank sign-in form.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || !hash.includes("access_token")) {
+      setCheckingInviteLink(false);
+      return;
+    }
+
+    const hashParams = new URLSearchParams(hash.replace("#", ""));
+    const access_token = hashParams.get("access_token");
+    const refresh_token = hashParams.get("refresh_token");
+
+    if (!access_token || !refresh_token) {
+      setCheckingInviteLink(false);
+      return;
+    }
+
+    const supabase = createClient();
+    supabase.auth.setSession({ access_token, refresh_token }).then(({ error }) => {
+      if (error) {
+        setError(error.message);
+        setCheckingInviteLink(false);
+        return;
+      }
+      router.replace("/accept-invite");
+    });
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +86,14 @@ function LoginForm() {
     const next = params.get("next") || "/";
     router.replace(next);
     router.refresh();
+  }
+
+  if (checkingInviteLink) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-paper px-4">
+        <p className="text-sm text-evergreen-dark/60">Signing you in…</p>
+      </div>
+    );
   }
 
   return (
