@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/data/profile";
+import { computeMemberReliability } from "@/lib/data/reliability";
 import { ErrorState, EmptyState, Badge } from "@/components/ui";
 import { InviteModal } from "@/components/team/InviteModal";
 import { AdminMemberControls } from "@/components/team/AdminMemberControls";
@@ -15,14 +16,14 @@ export default async function TeamPage() {
   const [{ data: members, error }, { data: projects }, { data: tasks }] = await Promise.all([
     supabase.from("profiles").select("*").order("active", { ascending: false }).order("full_name"),
     supabase.from("projects").select("id, status, lead_id"),
-    supabase.from("tasks").select("id, assignee_id, status"),
+    supabase.from("tasks").select("id, assignee_id, status, due_date, completed_at"),
   ]);
 
   if (error) return <ErrorState message={error.message} />;
 
   const allMembers = (members ?? []) as Profile[];
   const allProjects = (projects ?? []) as Pick<Project, "id" | "status" | "lead_id">[];
-  const allTasks = (tasks ?? []) as Pick<Task, "id" | "assignee_id" | "status">[];
+  const allTasks = (tasks ?? []) as Pick<Task, "id" | "assignee_id" | "status" | "due_date" | "completed_at">[];
 
   return (
     <div className="space-y-6">
@@ -41,6 +42,7 @@ export default async function TeamPage() {
           {allMembers.map((m) => {
             const openTasks = allTasks.filter((t) => t.assignee_id === m.id && t.status !== "Done").length;
             const activeLed = allProjects.filter((p) => p.lead_id === m.id && p.status === "Active").length;
+            const reliability = isAdmin ? computeMemberReliability(allTasks, m.id) : null;
             return (
               <div key={m.id} className={`card p-5 ${!m.active ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
@@ -65,6 +67,20 @@ export default async function TeamPage() {
                   <span>{openTasks} open task{openTasks !== 1 ? "s" : ""}</span>
                   <span>{activeLed} active project{activeLed !== 1 ? "s" : ""} led</span>
                 </div>
+                {reliability && (
+                  <div className="flex items-center gap-2 mt-2">
+                    {reliability.overdueCount > 0 ? (
+                      <Badge color="red">{reliability.overdueCount} overdue</Badge>
+                    ) : (
+                      <Badge color="green">No overdue tasks</Badge>
+                    )}
+                    {reliability.onTimeRate != null && (
+                      <span className="text-xs text-evergreen-dark/50">
+                        {reliability.onTimeRate}% on-time ({reliability.onTimeCount}/{reliability.onTimeCount + reliability.lateCount})
+                      </span>
+                    )}
+                  </div>
+                )}
                 {isAdmin && <AdminMemberControls member={m} isSelf={m.id === profile.id} />}
               </div>
             );

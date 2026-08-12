@@ -65,26 +65,45 @@ export async function updateTask(
   return {};
 }
 
-export async function cycleTaskStatus(
-  taskId: string,
-  projectId: string,
-  currentStatus: TaskStatus
-): Promise<ActionResult> {
+// Shared by the status-cycle badge and the completion checkbox. Stamps
+// completed_at when a task lands on "Done" (and clears it if it's moved
+// back off "Done"), so admins can later tell whether it finished on time.
+async function setTaskStatus(taskId: string, projectId: string, status: TaskStatus): Promise<ActionResult> {
   const supabase = createClient();
-  const nextStatus =
-    STATUS_CYCLE[(STATUS_CYCLE.indexOf(currentStatus) + 1) % STATUS_CYCLE.length];
-
   const { error } = await supabase
     .from("tasks")
-    .update({ status: nextStatus, updated_at: new Date().toISOString() })
+    .update({
+      status,
+      completed_at: status === "Done" ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", taskId);
 
   if (error) return { error: error.message };
 
   revalidatePath(`/projects/${projectId}`);
   revalidatePath("/projects/my-tasks");
+  revalidatePath("/team");
   revalidatePath("/");
   return {};
+}
+
+export async function cycleTaskStatus(
+  taskId: string,
+  projectId: string,
+  currentStatus: TaskStatus
+): Promise<ActionResult> {
+  const nextStatus =
+    STATUS_CYCLE[(STATUS_CYCLE.indexOf(currentStatus) + 1) % STATUS_CYCLE.length];
+  return setTaskStatus(taskId, projectId, nextStatus);
+}
+
+export async function toggleTaskDone(
+  taskId: string,
+  projectId: string,
+  currentStatus: TaskStatus
+): Promise<ActionResult> {
+  return setTaskStatus(taskId, projectId, currentStatus === "Done" ? "To Do" : "Done");
 }
 
 export async function deleteTask(taskId: string, projectId: string): Promise<ActionResult> {
