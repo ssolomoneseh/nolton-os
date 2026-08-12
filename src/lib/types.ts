@@ -61,6 +61,7 @@ export interface Task {
   status: TaskStatus;
   workstream: string | null;
   is_deliverable: boolean;
+  completed_at: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
