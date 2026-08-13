@@ -19,6 +19,7 @@ export async function createProject(input: {
   start_date: string | null;
   end_date: string | null;
   description: string | null;
+  department_id: string | null;
   contract_value: number | null;
   currency: Currency | null;
 }): Promise<ActionResult> {
@@ -36,6 +37,7 @@ export async function createProject(input: {
       start_date: input.start_date,
       end_date: input.end_date,
       description: input.description,
+      department_id: input.department_id,
       created_by: profile.id,
     })
     .select("id")
@@ -76,6 +78,7 @@ export async function updateProject(
     start_date: string | null;
     end_date: string | null;
     description: string | null;
+    department_id: string | null;
     contract_value: number | null;
     currency: Currency | null;
   }
@@ -94,6 +97,7 @@ export async function updateProject(
       start_date: input.start_date,
       end_date: input.end_date,
       description: input.description,
+      department_id: input.department_id,
       updated_at: new Date().toISOString(),
     })
     .eq("id", projectId);

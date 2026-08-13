@@ -12,6 +12,12 @@ export type NoteCategory =
   | "Template"
   | "Client intel";
 
+export interface Department {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
 export interface Profile {
   id: string;
   email: string;
@@ -20,6 +26,7 @@ export interface Profile {
   title: string | null;
   focus_areas: string[] | null;
   active: boolean;
+  department_id: string | null;
   created_at: string;
 }
 
@@ -32,6 +39,7 @@ export interface Project {
   start_date: string | null;
   end_date: string | null;
   description: string | null;
+  department_id: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;

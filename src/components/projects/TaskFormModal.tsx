@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { createTask, updateTask } from "@/lib/actions/tasks";
-import type { Profile, Task, TaskPriority } from "@/lib/types";
+import { computePriority } from "@/lib/priority";
+import { Badge, priorityColor } from "@/components/ui";
+import type { Profile, Task } from "@/lib/types";
 import { XIcon } from "@/components/icons";
-
-const PRIORITIES: TaskPriority[] = ["Low", "Med", "High"];
 
 export function TaskFormModal({
   trigger,
@@ -28,7 +28,6 @@ export function TaskFormModal({
   const [description, setDescription] = useState(task?.description ?? "");
   const [assigneeId, setAssigneeId] = useState(task?.assignee_id ?? "");
   const [dueDate, setDueDate] = useState(task?.due_date ?? "");
-  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? "Med");
   const [workstream, setWorkstream] = useState(task?.workstream ?? "");
   const [isDeliverable, setIsDeliverable] = useState(task?.is_deliverable ?? false);
 
@@ -46,7 +45,6 @@ export function TaskFormModal({
       description: description.trim() || null,
       assignee_id: assigneeId || null,
       due_date: dueDate || null,
-      priority,
       workstream: workstream.trim() || null,
       is_deliverable: isDeliverable,
     };
@@ -70,7 +68,6 @@ export function TaskFormModal({
       setDueDate("");
       setWorkstream("");
       setIsDeliverable(false);
-      setPriority("Med");
     }
     router.refresh();
   }
@@ -126,11 +123,12 @@ export function TaskFormModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="label">Priority</label>
-                  <select className="input" value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
-                    {PRIORITIES.map((p) => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
+                  <div className="flex items-center h-[38px]">
+                    <Badge color={priorityColor(computePriority(dueDate || null))}>
+                      {computePriority(dueDate || null)}
+                    </Badge>
+                    <span className="text-xs text-evergreen-dark/40 ml-2">Auto, based on due date</span>
+                  </div>
                 </div>
                 <div>
                   <label className="label">Workstream / phase</label>

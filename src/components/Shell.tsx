@@ -7,6 +7,7 @@ import type { Profile } from "@/lib/types";
 import { SignOutButton } from "@/components/SignOutButton";
 import {
   DashboardIcon,
+  TasksIcon,
   ProjectsIcon,
   TeamIcon,
   CalendarIcon,
@@ -24,6 +25,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Dashboard", icon: DashboardIcon },
+  { href: "/tasks", label: "Tasks", icon: TasksIcon },
   { href: "/projects", label: "Projects", icon: ProjectsIcon },
   { href: "/team", label: "Team", icon: TeamIcon },
   { href: "/calendar", label: "Calendar", icon: CalendarIcon },

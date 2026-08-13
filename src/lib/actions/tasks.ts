@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/data/profile";
-import type { TaskPriority, TaskStatus } from "@/lib/types";
+import { computePriority } from "@/lib/priority";
+import type { TaskStatus } from "@/lib/types";
 
 export interface ActionResult {
   error?: string;
@@ -17,7 +18,6 @@ export async function createTask(input: {
   description: string | null;
   assignee_id: string | null;
   due_date: string | null;
-  priority: TaskPriority;
   workstream: string | null;
   is_deliverable: boolean;
 }): Promise<ActionResult> {
@@ -26,6 +26,7 @@ export async function createTask(input: {
 
   const { error } = await supabase.from("tasks").insert({
     ...input,
+    priority: computePriority(input.due_date),
     status: "To Do" as TaskStatus,
     created_by: profile.id,
   });
@@ -33,7 +34,7 @@ export async function createTask(input: {
   if (error) return { error: error.message };
 
   revalidatePath(`/projects/${input.project_id}`);
-  revalidatePath("/projects/my-tasks");
+  revalidatePath("/tasks");
   revalidatePath("/");
   return {};
 }
@@ -46,7 +47,6 @@ export async function updateTask(
     description: string | null;
     assignee_id: string | null;
     due_date: string | null;
-    priority: TaskPriority;
     workstream: string | null;
     is_deliverable: boolean;
   }
@@ -54,13 +54,13 @@ export async function updateTask(
   const supabase = createClient();
   const { error } = await supabase
     .from("tasks")
-    .update({ ...input, updated_at: new Date().toISOString() })
+    .update({ ...input, priority: computePriority(input.due_date), updated_at: new Date().toISOString() })
     .eq("id", taskId);
 
   if (error) return { error: error.message };
 
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath("/projects/my-tasks");
+  revalidatePath("/tasks");
   revalidatePath("/");
   return {};
 }
@@ -82,7 +82,7 @@ async function setTaskStatus(taskId: string, projectId: string, status: TaskStat
   if (error) return { error: error.message };
 
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath("/projects/my-tasks");
+  revalidatePath("/tasks");
   revalidatePath("/team");
   revalidatePath("/");
   return {};
@@ -115,7 +115,7 @@ export async function deleteTask(taskId: string, projectId: string): Promise<Act
   if (error) return { error: error.message };
 
   revalidatePath(`/projects/${projectId}`);
-  revalidatePath("/projects/my-tasks");
+  revalidatePath("/tasks");
   revalidatePath("/");
   return {};
 }
