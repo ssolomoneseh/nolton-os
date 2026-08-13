@@ -49,6 +49,24 @@ export async function updateProfileRole(userId: string, role: Role): Promise<Act
   return {};
 }
 
+export async function updateProfileDepartment(
+  userId: string,
+  departmentId: string | null
+): Promise<ActionResult> {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") return { error: "Only admins can assign departments." };
+
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ department_id: departmentId })
+    .eq("id", userId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/team");
+  return {};
+}
+
 export async function setProfileActive(userId: string, active: boolean): Promise<ActionResult> {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") return { error: "Only admins can deactivate accounts." };

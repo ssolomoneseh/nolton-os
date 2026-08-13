@@ -9,7 +9,7 @@ import { DeleteProjectButton } from "@/components/projects/DeleteProjectButton";
 import { formatDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/currency";
 import { UploadIcon } from "@/components/icons";
-import type { Profile, Project, ProjectFinancials, Task, WorkplanImport } from "@/lib/types";
+import type { Department, Profile, Project, ProjectFinancials, Task, WorkplanImport } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +18,19 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
   const supabase = createClient();
   const isAdmin = profile.role === "admin";
 
-  const [{ data: project, error: projectError }, { data: tasks }, { data: members }, { data: team }] =
-    await Promise.all([
-      supabase.from("projects").select("*").eq("id", params.id).single(),
-      supabase.from("tasks").select("*").eq("project_id", params.id).order("created_at"),
-      supabase.from("project_members").select("user_id").eq("project_id", params.id),
-      supabase.from("profiles").select("*").eq("active", true).order("full_name"),
-    ]);
+  const [
+    { data: project, error: projectError },
+    { data: tasks },
+    { data: members },
+    { data: team },
+    { data: departments },
+  ] = await Promise.all([
+    supabase.from("projects").select("*").eq("id", params.id).single(),
+    supabase.from("tasks").select("*").eq("project_id", params.id).order("created_at"),
+    supabase.from("project_members").select("user_id").eq("project_id", params.id),
+    supabase.from("profiles").select("*").eq("active", true).order("full_name"),
+    supabase.from("departments").select("*").order("name"),
+  ]);
 
   if (projectError || !project) {
     if (projectError?.code === "PGRST116") notFound();
@@ -35,6 +41,10 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
   const profileMap = new Map(teamList.map((p) => [p.id, p]));
   const allTasks = (tasks ?? []) as Task[];
   const memberIds = (members ?? []).map((m) => m.user_id as string);
+  const allDepartments = (departments ?? []) as Department[];
+  const departmentName = (project as Project).department_id
+    ? allDepartments.find((d) => d.id === (project as Project).department_id)?.name
+    : null;
 
   let financials: ProjectFinancials | null = null;
   let imports: WorkplanImport[] = [];
@@ -77,6 +87,7 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
             <div className="flex gap-2">
               <ProjectFormModal
                 team={teamList}
+                departments={allDepartments}
                 project={project as Project}
                 financials={financials}
                 currentMemberIds={memberIds}
@@ -89,6 +100,10 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-sm">
+          <div>
+            <p className="text-xs text-evergreen-dark/40 uppercase tracking-wide">Department</p>
+            <p className="mt-1 text-evergreen-dark">{departmentName ?? "—"}</p>
+          </div>
           <div>
             <p className="text-xs text-evergreen-dark/40 uppercase tracking-wide">Lead</p>
             <p className="mt-1 text-evergreen-dark">{lead?.full_name ?? "—"}</p>

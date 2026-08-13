@@ -5,6 +5,7 @@ import { computeFinanceSummary } from "@/lib/data/finances";
 import { formatDate, isDueWithinDays, isOverdue, todayISO } from "@/lib/dates";
 import { StatCard, EmptyState, ProgressBar, Badge, priorityColor } from "@/components/ui";
 import { MoneyList } from "@/components/MoneyList";
+import { computePriority } from "@/lib/priority";
 import type { Meeting, Project, Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -118,7 +119,7 @@ export default async function DashboardPage() {
                   <li key={t.id} className="flex items-center justify-between text-sm">
                     <span className="truncate pr-3">{t.title}</span>
                     <span className="flex items-center gap-2 shrink-0">
-                      <Badge color={priorityColor(t.priority)}>{t.priority}</Badge>
+                      <Badge color={priorityColor(computePriority(t.due_date))}>{computePriority(t.due_date)}</Badge>
                       <span
                         className={
                           isOverdue(t.due_date, t.status)

@@ -7,6 +7,7 @@ import { TaskFormModal } from "@/components/projects/TaskFormModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { Badge, priorityColor } from "@/components/ui";
 import { formatDate, isOverdue } from "@/lib/dates";
+import { computePriority } from "@/lib/priority";
 import { TrashIcon, PlusIcon } from "@/components/icons";
 import type { Profile, Task } from "@/lib/types";
 
@@ -77,7 +78,7 @@ export function TaskList({
                       )}
                     />
                   </div>
-                  <Badge color={priorityColor(t.priority)}>{t.priority}</Badge>
+                  <Badge color={priorityColor(computePriority(t.due_date))}>{computePriority(t.due_date)}</Badge>
                   <span
                     className={`text-xs w-20 text-right ${
                       isOverdue(t.due_date, t.status) ? "text-red-600 font-medium" : "text-evergreen-dark/50"

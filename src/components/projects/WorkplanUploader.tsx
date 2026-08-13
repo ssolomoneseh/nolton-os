@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ExtractedActivity, Profile, TaskPriority } from "@/lib/types";
+import type { ExtractedActivity, Profile } from "@/lib/types";
 import { matchTeamMemberByName } from "@/lib/workplan/match-name";
+import { computePriority } from "@/lib/priority";
+import { Badge, priorityColor } from "@/components/ui";
 import { UploadIcon, TrashIcon } from "@/components/icons";
 
 interface ReviewRow extends ExtractedActivity {
@@ -11,8 +13,6 @@ interface ReviewRow extends ExtractedActivity {
   include: boolean;
   assignee_id: string | null;
 }
-
-const PRIORITIES: TaskPriority[] = ["Low", "Med", "High"];
 
 export function WorkplanUploader({
   projectId,
@@ -109,7 +109,7 @@ export function WorkplanUploader({
             start_date: r.start_date,
             due_date: r.due_date,
             deliverable: r.deliverable,
-            priority: r.priority,
+            priority: computePriority(r.due_date),
           })),
         }),
       });
@@ -277,15 +277,7 @@ export function WorkplanUploader({
                   />
                 </td>
                 <td className="py-2 px-3">
-                  <select
-                    className="input !py-1"
-                    value={r.priority}
-                    onChange={(e) => updateRow(r.key, { priority: e.target.value as TaskPriority })}
-                  >
-                    {PRIORITIES.map((p) => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
+                  <Badge color={priorityColor(computePriority(r.due_date))}>{computePriority(r.due_date)}</Badge>
                 </td>
                 <td className="py-2 px-3 text-center">
                   <input

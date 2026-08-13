@@ -3,12 +3,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { EmptyState, ErrorState, Badge, priorityColor, statusColor } from "@/components/ui";
 import { TaskStatusButton } from "@/components/projects/TaskStatusButton";
+import { computePriority } from "@/lib/priority";
 import { formatDate, isOverdue } from "@/lib/dates";
 import type { Project, Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function MyTasksPage() {
+export default async function TasksPage() {
   const profile = await getCurrentProfile();
   const supabase = createClient();
 
@@ -29,12 +30,10 @@ export default async function MyTasksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/projects" className="text-xs text-evergreen-dark/50 hover:text-evergreen-dark">
-          ← All projects
-        </Link>
-        <h1 className="text-2xl font-heading font-semibold text-evergreen-dark mt-2">My tasks</h1>
+        <h1 className="text-2xl font-heading font-semibold text-evergreen-dark">Tasks</h1>
         <p className="text-sm text-evergreen-dark/60 mt-1">
-          Everything assigned to you, across all your projects, sorted by due date.
+          Everything assigned to you, across all your projects, sorted by due date. Tick a task done here or
+          from inside its project — either way updates the other.
         </p>
       </div>
 
@@ -54,7 +53,7 @@ export default async function MyTasksPage() {
                   {projectMap.get(t.project_id) ?? "Project"}
                 </Link>
               </div>
-              <Badge color={priorityColor(t.priority)}>{t.priority}</Badge>
+              <Badge color={priorityColor(computePriority(t.due_date))}>{computePriority(t.due_date)}</Badge>
               <Badge color={statusColor(t.status)}>{t.status}</Badge>
               <span
                 className={`text-xs w-20 text-right ${

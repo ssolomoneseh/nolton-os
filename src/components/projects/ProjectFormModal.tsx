@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createProject, updateProject } from "@/lib/actions/projects";
 import { CURRENCIES } from "@/lib/currency";
-import type { Currency, Profile, Project, ProjectFinancials, ProjectStatus } from "@/lib/types";
+import type { Currency, Department, Profile, Project, ProjectFinancials, ProjectStatus } from "@/lib/types";
 import { XIcon, PlusIcon } from "@/components/icons";
 
 const STATUSES: ProjectStatus[] = ["Proposal", "Active", "On Hold", "Completed"];
@@ -17,6 +17,7 @@ export function ProjectFormModal({
   triggerLabel,
   triggerVariant = "gold",
   team,
+  departments,
   project,
   financials,
   currentMemberIds,
@@ -24,6 +25,7 @@ export function ProjectFormModal({
   triggerLabel: string;
   triggerVariant?: "gold" | "secondary";
   team: Profile[];
+  departments: Department[];
   project?: Project;
   financials?: ProjectFinancials | null;
   currentMemberIds?: string[];
@@ -41,6 +43,7 @@ export function ProjectFormModal({
   const [startDate, setStartDate] = useState(project?.start_date ?? "");
   const [endDate, setEndDate] = useState(project?.end_date ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
+  const [departmentId, setDepartmentId] = useState(project?.department_id ?? "");
   const [contractValue, setContractValue] = useState(
     financials?.contract_value != null ? String(financials.contract_value) : ""
   );
@@ -64,6 +67,7 @@ export function ProjectFormModal({
       start_date: startDate || null,
       end_date: endDate || null,
       description: description.trim() || null,
+      department_id: departmentId || null,
       contract_value: contractValue ? Number(contractValue) : null,
       currency: (currency || null) as Currency | null,
     };
@@ -127,7 +131,16 @@ export function ProjectFormModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="label">Department</label>
+                  <select className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                    <option value="">— No department —</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="label">Status</label>
                   <select className="input" value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)}>
@@ -136,6 +149,9 @@ export function ProjectFormModal({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="label">Start date</label>
                   <input type="date" className="input" value={startDate ?? ""} onChange={(e) => setStartDate(e.target.value)} />
